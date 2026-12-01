@@ -362,7 +362,7 @@ The format changes the values:
 - csv: the file starts with a UTF-8 byte order mark, lines end with CRLF, and all values are in double quotes. `duration_hours` uses a comma, for example `1,5`.
 - csv: some text values start with a formula character: `=`, `+`, `-`, `@`, a tab or a carriage return. Each of these values gets a `'` in front of it, for example `'=SUM(A1)`. This stops spreadsheet programs from running the value as a formula. The json and xlsx values do not change.
 
-For csv and xlsx, the `Content-disposition` header gives a file name such as `atividades-extracurriculares_2026-11-01_a_2026-11-30.csv`.
+For csv and xlsx, the `Content-disposition` header gives a file name such as `atividades-extras_2026-11-01_a_2026-11-30.csv`.
 
 #### Status
 
@@ -536,11 +536,11 @@ GET /reports/requests/{report_request_id}
   "format": "xlsx",
   "status": "DONE",
   "params": {},
-  "file_name": "atividades-extracurriculares_2026-02-01_a_2026-11-30.xlsx",
+  "file_name": "atividades-extras_2026-02-01_a_2026-11-30.xlsx",
   "error": null,
   "created_at": "2026-11-26T14:02:11.904Z",
   "finished_at": "2026-11-26T14:02:19.377Z",
-  "download_url": "https://files.example.com/reports/7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f/atividades-extracurriculares_2026-02-01_a_2026-11-30.xlsx?signature=..."
+  "download_url": "https://files.example.com/reports/7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f/atividades-extras_2026-02-01_a_2026-11-30.xlsx?signature=..."
 }
 ```
 
