@@ -176,6 +176,93 @@ POST /reports/bookings-workload
 ]
 ```
 
+## Bookings Offered Slots
+
+If you want to know which slots the booking rooms offered, send this `POST` request:
+
+```http
+POST /reports/bookings-offered-slots
+```
+
+The report has one row for each slot that a teacher offered in a booking room. In a room of type `SCHEDULE`, a slot is one bookable session. In a room of type `QUEUE`, a slot is one complete teacher shift.
+
+Stift records the agenda every hour, and the history starts in January 2027. The report has no slots before that. Future slots are in the report as soon as students can book them: inside the booking window of the room, or inside its released windows. Queue shifts are recorded one week ahead.
+
+A slot stays in the report after a student books it, so it shows the offered capacity and not the free capacity. If a slot leaves the agenda before it starts (for example, the teacher removes the availability, or blocks the period), its row stays in the report with the status `WITHDRAWN` and the time of the removal. If the same slot comes back later, it gets a new row. To count the slots that were open when they started, keep only the rows with status `OFFERED`.
+
+To compare offered slots with bookings, join this report with the [Bookings Report](#bookings-report): `slot_start`, `teacher_email` and `booking_room_name` match `scheduled_for`, `teacher_email` and `booking_room_name` there. Note that the two reports use the period differently. This report compares `start_date` and `end_date` with the start of the slot. The Bookings Report compares them with the date on which the booking was made.
+
+### Request
+
+#### Parameters
+
+| Parameter      | Location | Type                     | Description                                                                                                                                                                          | Required |
+| -------------- | -------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| **start_date** | Body     | Milliseconds since epoch | Start of the period in milliseconds since UNIX Epoch. The report has the slots that start at or after this instant.                                                                  | Yes      |
+| **end_date**   | Body     | Milliseconds since epoch | End of the period in milliseconds since UNIX Epoch. The report has the slots that start at or before this instant. The period can have 92 days at most.                              | Yes      |
+| **school_ids** | Body     | string[]                 | List of the school ids you want to generate the report about. If not specified, it will bring data about all schools you have access to.                                             | No       |
+| **Accept**     | Header   | Mime type                | The format you want the report to be in. Supported values are `application/json` and `text/csv`. It defaults to `application/json`. In CSV mode, column names will be in Portuguese. | No       |
+
+### Response
+
+#### Status
+
+| Code | Description                                                         |
+| ---- | ------------------------------------------------------------------- |
+| 200  | The report was generated succesfully.                               |
+| 400  | A parameter is missing or malformed, or the period is over 92 days. |
+| 401  | Unauthorized.                                                       |
+| 404  | You have no access to the schools in `school_ids`.                  |
+
+#### Fields
+
+| Field                     | Description                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **id**                    | Identifier of the row.                                                                                       |
+| **school_name**           | School that owns the booking room.                                                                           |
+| **slot_start**            | Start of the slot. ISO 8601 in UTC in JSON. `dd/MM/yyyy HH:mm` in the America/Sao_Paulo time zone in CSV.    |
+| **slot_end**              | End of the slot, in the same format.                                                                         |
+| **duration**              | Length of the slot in minutes.                                                                               |
+| **teacher_name**          | Teacher who offered the slot.                                                                                |
+| **teacher_email**         | E-mail of the teacher.                                                                                       |
+| **discipline_name**       | Discipline of the booking room.                                                                              |
+| **booking_room_name**     | Name of the booking room.                                                                                    |
+| **booking_room_type**     | `SCHEDULE` or `QUEUE`. In CSV: `Agendamento` or `Fila`.                                                      |
+| **booking_room_modal**    | `VIRTUAL` or `IN_PERSON`. In CSV: `Online` or `Presencial`.                                                  |
+| **booking_room_location** | Location of the booking room. Empty when the room has none.                                                  |
+| **status**                | `OFFERED` or `WITHDRAWN`. In CSV: `Ofertado` or `Retirado`.                                                  |
+| **offered_at**            | When Stift first recorded the slot as open.                                                                  |
+| **withdrawn_at**          | When Stift recorded that the slot left the agenda. `null` (empty in CSV) for a slot with status `OFFERED`.   |
+
+#### Limits
+
+- The agenda is recorded once an hour. A change that is made and undone inside the same hour does not show.
+- A room that uses physical rooms offers a slot only when a physical room is free. The report does not consider physical rooms, so it can show more slots than students see for those rooms.
+
+#### Example
+
+```json
+[
+  {
+    "id": "5f0c1f0e-6f2b-4b43-9d53-0a6f3c1f2a77",
+    "school_name": "School",
+    "slot_start": "2027-02-02T17:00:00.000Z",
+    "slot_end": "2027-02-02T17:30:00.000Z",
+    "duration": 30,
+    "teacher_name": "Teacher Name",
+    "teacher_email": "teacher@stift.com.br",
+    "discipline_name": "Discipline Name",
+    "booking_room_name": "Booking Room Name",
+    "booking_room_type": "SCHEDULE",
+    "booking_room_modal": "VIRTUAL",
+    "booking_room_location": "",
+    "status": "OFFERED",
+    "offered_at": "2027-01-29T16:00:12.000Z",
+    "withdrawn_at": null
+  }
+]
+```
+
 ## Groups Usage Report
 
 To generate a Groups Usage report, send the following `POST` request:
