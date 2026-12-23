@@ -186,7 +186,7 @@ POST /reports/bookings-offered-slots
 
 The report has one row for each slot that a teacher offered in a booking room. In a room of type `SCHEDULE`, a slot is one bookable session. In a room of type `QUEUE`, a slot is one complete teacher shift.
 
-Stift records the agenda every hour, and the history starts in January 2027. The report has no slots before that. Future slots are in the report as soon as students can book them: inside the booking window of the room, or inside its released windows. Queue shifts are recorded one week ahead.
+Stift records the agenda every hour, and the complete history starts in 2026-12-24. The report has no slots before that. Future slots are in the report as soon as students can book them: inside the booking window of the room, or inside its released windows. Queue shifts are recorded one week ahead.
 
 A slot stays in the report after a student books it, so it shows the offered capacity and not the free capacity. If a slot leaves the agenda before it starts (for example, the teacher removes the availability, or blocks the period), its row stays in the report with the status `WITHDRAWN` and the time of the removal. If the same slot comes back later, it gets a new row. To count the slots that were open when they started, keep only the rows with status `OFFERED`.
 
