@@ -201,16 +201,34 @@ To compare offered slots with bookings, join this report with the [Bookings Repo
 | **start_date** | Body     | Milliseconds since epoch | Start of the period in milliseconds since UNIX Epoch. The report has the slots that start at or after this instant.                                                                  | Yes      |
 | **end_date**   | Body     | Milliseconds since epoch | End of the period in milliseconds since UNIX Epoch. The report has the slots that start at or before this instant. The period can have 366 days at most with `school_ids`, and 92 days at most without it. | Yes      |
 | **school_ids** | Body     | string[]                 | List of the school ids you want to generate the report about. If not specified, it will bring data about all schools you have access to, and the period is limited to 92 days.       | No       |
+| **limit**      | Body     | integer                  | The maximum number of slots to return, from 1 to 10000. The default is `10000`.                                                                                                      | No       |
+| **offset**     | Body     | integer                  | The number of slots to skip. The default is `0`.                                                                                                                                     | No       |
 | **Accept**     | Header   | Mime type                | The format you want the report to be in. Supported values are `application/json` and `text/csv`. It defaults to `application/json`. In CSV mode, column names will be in Portuguese. | No       |
 
+#### Pages
+
+The response is paginated. One call returns 10000 slots at most, also when you send no `limit`. The `X-Total-Count` response header has the number of slots in the whole period. If it is larger than the number of slots you received, the report continues on the next page.
+
+To get all the slots, send the same request again and add the number of slots you already received to `offset`. Stop when `offset` plus the number of slots on the page is equal to or larger than `X-Total-Count`. The slots are ordered by start, booking room name and teacher e-mail.
+
+In CSV, each page starts with the row of column names.
+
+The slots that already started do not change, so the pages of a past period are stable. Stift can add slots to a period in the future while you read the pages. If you read such a period, use `id` to remove a slot that comes twice.
+
 ### Response
+
+#### Headers
+
+| Header            | Description                                                |
+| ----------------- | ---------------------------------------------------------- |
+| **X-Total-Count** | The number of slots in the period, on all pages.           |
 
 #### Status
 
 | Code | Description                                                         |
 | ---- | ------------------------------------------------------------------- |
 | 200  | The report was generated succesfully.                               |
-| 400  | A parameter is missing or malformed, or the period is over the limit (366 days with `school_ids`, 92 days without it). |
+| 400  | A parameter is missing or malformed, the period is over the limit (366 days with `school_ids`, 92 days without it), or `limit` is more than 10000. |
 | 401  | Unauthorized.                                                       |
 | 404  | You have no access to the schools in `school_ids`.                  |
 
