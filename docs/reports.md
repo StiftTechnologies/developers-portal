@@ -199,8 +199,8 @@ To compare offered slots with bookings, join this report with the [Bookings Repo
 | Parameter      | Location | Type                     | Description                                                                                                                                                                          | Required |
 | -------------- | -------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
 | **start_date** | Body     | Milliseconds since epoch | Start of the period in milliseconds since UNIX Epoch. The report has the slots that start at or after this instant.                                                                  | Yes      |
-| **end_date**   | Body     | Milliseconds since epoch | End of the period in milliseconds since UNIX Epoch. The report has the slots that start at or before this instant. The period can have 92 days at most.                              | Yes      |
-| **school_ids** | Body     | string[]                 | List of the school ids you want to generate the report about. If not specified, it will bring data about all schools you have access to.                                             | No       |
+| **end_date**   | Body     | Milliseconds since epoch | End of the period in milliseconds since UNIX Epoch. The report has the slots that start at or before this instant. The period can have 366 days at most with `school_ids`, and 92 days at most without it. | Yes      |
+| **school_ids** | Body     | string[]                 | List of the school ids you want to generate the report about. If not specified, it will bring data about all schools you have access to, and the period is limited to 92 days.       | No       |
 | **Accept**     | Header   | Mime type                | The format you want the report to be in. Supported values are `application/json` and `text/csv`. It defaults to `application/json`. In CSV mode, column names will be in Portuguese. | No       |
 
 ### Response
@@ -210,7 +210,7 @@ To compare offered slots with bookings, join this report with the [Bookings Repo
 | Code | Description                                                         |
 | ---- | ------------------------------------------------------------------- |
 | 200  | The report was generated succesfully.                               |
-| 400  | A parameter is missing or malformed, or the period is over 92 days. |
+| 400  | A parameter is missing or malformed, or the period is over the limit (366 days with `school_ids`, 92 days without it). |
 | 401  | Unauthorized.                                                       |
 | 404  | You have no access to the schools in `school_ids`.                  |
 
